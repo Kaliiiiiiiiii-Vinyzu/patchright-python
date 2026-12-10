@@ -59,7 +59,7 @@ if ! is_stable_version "$playwright_version"; then
   exit 1
 fi
 
-IFS='.' read -r playwright_major playwright_minor playwright_patch <<< "$playwright_version"
+IFS='.' read -r playwright_major playwright_minor _ <<< "$playwright_version"
 playwright_line="$playwright_major.$playwright_minor"
 playwright_tag="v$playwright_version"
 
@@ -107,19 +107,17 @@ if [ -n "${PATCHRIGHT_CORE_VERSIONS_JSON:-}" ]; then
 else
   patchright_core_versions=$(npm view "$NPM_PACKAGE" versions --json)
 fi
-patchright_core_version=$(jq -r \
-  --arg line "$playwright_line" \
-  --argjson minimum_patch "$playwright_patch" '
+# Python and Node patch versions are independent, so take the newest patchright-core of the release line.
+patchright_core_version=$(jq -r --arg line "$playwright_line" '
     [.[]
       | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))
-      | select(startswith($line + "."))
-      | select((split(".")[2] | tonumber) >= $minimum_patch)]
+      | select(startswith($line + "."))]
     | sort_by(split(".") | map(tonumber))
     | last // empty
   ' <<< "$patchright_core_versions")
 
 if ! is_stable_version "$patchright_core_version"; then
-  message="No stable $NPM_PACKAGE release in the $playwright_line line has a patch version greater than or equal to Playwright $playwright_version."
+  message="No stable $NPM_PACKAGE release exists in the $playwright_line line of Playwright $playwright_version."
   if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
     echo "::error::$message"
     exit 1

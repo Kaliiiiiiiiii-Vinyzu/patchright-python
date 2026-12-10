@@ -166,5 +166,4 @@ cython_debug/
 playwright-python/
 tests/
 
-# UV
-uv.lock
+.vscode/
