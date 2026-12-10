@@ -29,6 +29,10 @@ on:
 jobs:
   run-patchright-tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [sync, async]
 
     steps:
       - name: Checkout Repository
@@ -94,19 +98,16 @@ jobs:
       - name: Patch Playwright-Python Package
         run: |
           uv run patch_python_package.py
-          uvx ruff format playwright-python
+          uvx ruff format --isolated playwright-python
 
       - name: Build Patchright-Python Package
         run: |
           cd playwright-python
-          uv pip install -e .
-          for wheel in $(uv run setup.py --list-wheels); do
-            PLAYWRIGHT_TARGET_WHEEL=$wheel uv build --wheel
-          done
+          uv build --wheel
 
       - name: Install Local Patchright Package
         run: |
-          uv pip install --python .venv/bin/python playwright-python/dist/patchright-*-manylinux1_x86_64.whl
+          uv pip install --python .venv/bin/python playwright-python/dist/patchright-*.whl
 
       - name: Install Chromium with Patchright
         run: |
@@ -122,5 +123,4 @@ jobs:
 
       - name: Run Chromium Tests
         run: |
-          xvfb-run -a uv run --no-sync pytest --browser=chromium --disable-warnings --timeout 90 tests/sync/
-          xvfb-run -a uv run --no-sync pytest --browser=chromium --disable-warnings --timeout 90 tests/async/
+          xvfb-run -a uv run --no-sync pytest --browser=chromium --disable-warnings --timeout 90 tests/${{ matrix.suite }}/

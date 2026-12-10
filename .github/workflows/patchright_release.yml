@@ -91,7 +91,7 @@ jobs:
       - name: Patch Playwright-Python Package
         run: |
           uv run patch_python_package.py
-          uvx ruff format playwright-python
+          uvx ruff format --isolated playwright-python
 
       - name: Build Patchright-Python Package
         run: |

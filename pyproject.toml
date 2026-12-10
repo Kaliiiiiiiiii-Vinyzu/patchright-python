@@ -16,13 +16,29 @@ packages = []
 [tool.uv]
 package = false
 
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
 [tool.pytest.ini_options]
-addopts = "-Wall -rsx" #  -s
+addopts = "-Wall -rsx -n auto --dist worksteal" #  -s
+timeout = 30
+timeout_method = "thread"
 markers = [
     "skip_browser",
     "only_browser",
     "skip_platform",
-    "only_platform"
+    "only_platform",
+    "skip_protocol_check",
+    "slow: the test gets three times the timeout, as test.slow() upstream",
+]
+filterwarnings = [
+    "ignore:Passing pyOpenSSL .* objects is deprecated:DeprecationWarning:OpenSSL.SSL",
+    "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:txaio.tx",
 ]
 junit_family = "xunit2"
 asyncio_mode = "auto"
@@ -40,5 +56,7 @@ dev = [
     "pytest-timeout>=2.4.0",
     "requests>=2.32.5",
     "twisted>=25.5.0",
-    "toml>=0.10.0"
+    "toml>=0.10.0",
+    "ruff>=0.17.6",
+    "ty>=1.3.0",
 ]

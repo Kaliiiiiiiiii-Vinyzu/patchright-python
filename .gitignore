@@ -168,3 +168,5 @@ tests/
 
 # UV
 uv.lock
+
+.vscode/

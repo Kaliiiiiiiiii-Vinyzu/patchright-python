@@ -280,7 +280,7 @@ object.evaluate_handle(
 )
 ```
 
-#### **`evaluate_all`** Method <sub>([`Locator.evaluate_all`](https://playwright.dev/python/docs/next/api/class-locator#locator-evaluate-all))</sub>
+#### **`evaluate_all`** / **`eval_on_selector`** / **`eval_on_selector_all`** Method <sub>([`Locator.evaluate_all`](https://playwright.dev/python/docs/next/api/class-locator#locator-evaluate-all), [`Page.eval_on_selector`](https://playwright.dev/python/docs/api/class-page#page-eval-on-selector), [`Frame.eval_on_selector`](https://playwright.dev/python/docs/api/class-frame#frame-eval-on-selector), [`Page.eval_on_selector_all`](https://playwright.dev/python/docs/api/class-page#page-eval-on-selector-all), [`Frame.eval_on_selector_all`](https://playwright.dev/python/docs/api/class-frame#frame-eval-on-selector-all), [`ElementHandle.eval_on_selector`](https://playwright.dev/python/docs/api/class-elementhandle#element-handle-eval-on-selector), [`ElementHandle.eval_on_selector_all`](https://playwright.dev/python/docs/api/class-elementhandle#element-handle-eval-on-selector-all))</sub>
 - Added `isolated_context`  to choose Execution Context (Main/Isolated). `Bool` (*optional*, Defaults to `True`)
 ```diff
 Locator.evaluate_all(
@@ -290,6 +290,20 @@ Locator.evaluate_all(
 +   isolated_context: typing.Optional[bool] = True
 )
 ```
+
+#### **`wait_for_function`** Method <sub>([`Page.wait_for_function`](https://playwright.dev/python/docs/api/class-page#page-wait-for-function), [`Frame.wait_for_function`](https://playwright.dev/python/docs/api/class-frame#frame-wait-for-function), [`Locator.wait_for_function`](https://playwright.dev/python/docs/api/class-locator#locator-wait-for-function))</sub>
+- Added `isolated_context`  to choose Execution Context (Main/Isolated). `Bool` (*optional*, Defaults to `True`)
+```diff
+object.wait_for_function(
+    expression: str,
+    arg: typing.Optional[typing.Any] = None,
+    ...,
++   isolated_context: typing.Optional[bool] = True
+)
+```
+
+> [!NOTE]
+> Only main world evaluations (`isolated_context=False`) run with a user gesture, so APIs that need user activation (e.g. `window.open` without a popup blocker prompt) have to be called from the main world.
 
 
 ---
