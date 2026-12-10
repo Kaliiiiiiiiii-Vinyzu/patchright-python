@@ -47,7 +47,7 @@ jobs:
     name: Run Patchright Tests
     needs: check-release-version
     if: needs.check-release-version.outputs.proceed == 'true'
-    uses: ./.github/workflows/patchright_tests.yml
+    uses: $/.github/workflows/patchright_tests.yml
     with:
       playwright_version: ${{ needs.check-release-version.outputs.playwright_version }}
       patchright_core_version: ${{ needs.check-release-version.outputs.patchright_core_version }}
