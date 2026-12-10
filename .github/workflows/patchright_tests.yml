@@ -70,17 +70,14 @@ jobs:
           playwright_version=${playwright_version#v}
           patchright_core_version=${patchright_core_version#v}
           patchright_version=${patchright_version#v}
-          IFS=. read -r playwright_major playwright_minor playwright_patch <<< "$playwright_version"
+          IFS=. read -r playwright_major playwright_minor _ <<< "$playwright_version"
           playwright_line="$playwright_major.$playwright_minor"
 
           if [ -z "$patchright_core_version" ]; then
-            patchright_core_version=$(npm view patchright-core versions --json | jq -r \
-              --arg line "$playwright_line" \
-              --argjson minimum_patch "$playwright_patch" '
+            patchright_core_version=$(npm view patchright-core versions --json | jq -r --arg line "$playwright_line" '
                 [.[]
                   | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))
-                  | select(startswith($line + "."))
-                  | select((split(".")[2] | tonumber) >= $minimum_patch)]
+                  | select(startswith($line + "."))]
                 | sort_by(split(".") | map(tonumber))
                 | last // empty
               ')
